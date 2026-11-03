@@ -40,6 +40,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
  *                     nullable: true
  *                   gender:
  *                     type: boolean
+ *                     nullable: true
  *                   photo_url:
  *                     type: string
  *                     nullable: true

@@ -31,13 +31,15 @@ import { getAuthenticatedUser } from '@/lib/auth'
  *               date_of_birth:
  *                 type: string
  *                 format: date
+ *                 description: Send an empty string to clear
  *                 example: "2012-05-15"
  *               gender:
  *                 type: boolean
+ *                 description: Send an empty string to clear
  *                 example: true
  *               photo:
  *                 type: string
- *                 description: Photo URL
+ *                 description: Photo URL. Send an empty string to clear
  *                 example: https://cdn.example.com/avatar.jpg
  *     responses:
  *       200:
@@ -54,10 +56,13 @@ import { getAuthenticatedUser } from '@/lib/auth'
  *                 date_of_birth:
  *                   type: string
  *                   format: date
+ *                   nullable: true
  *                 gender:
  *                   type: boolean
+ *                   nullable: true
  *                 photo_url:
  *                   type: string
+ *                   nullable: true
  *                 created_at:
  *                   type: string
  *                   format: date-time
@@ -124,7 +129,9 @@ export async function PUT(
         }
 
         let dateOfBirth: Date | null | undefined = undefined
-        if (date_of_birth !== null && date_of_birth !== '') {
+        if (date_of_birth === '') {
+            dateOfBirth = null
+        } else if (date_of_birth !== null) {
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date_of_birth)) {
                 return NextResponse.json(
                     { error: 'Invalid date format. Use YYYY-MM-DD' },
@@ -169,8 +176,8 @@ export async function PUT(
         const updateData: any = {
             ...(name && { name: name.trim() }),
             ...(dateOfBirth !== undefined && { date_of_birth: dateOfBirth }),
-            ...(gender !== null && { gender: gender === 'true' || gender === '1' }),
-            ...(photo && { photo_url: photo })
+            ...(gender !== null && { gender: gender === '' ? null : gender === 'true' || gender === '1' }),
+            ...(photo !== null && { photo_url: photo || null })
         }
 
         const updatedProfile = await prisma.profiles.update({
@@ -377,6 +384,7 @@ export async function DELETE(
  *                   nullable: true
  *                 gender:
  *                   type: boolean
+ *                   nullable: true
  *                 photo_url:
  *                   type: string
  *                   nullable: true

@@ -19,9 +19,6 @@ import { getAuthenticatedUser } from '@/lib/auth'
  *             type: object
  *             required:
  *               - name
- *               - date_of_birth
- *               - gender
- *               - photo
  *             properties:
  *               name:
  *                 type: string
@@ -29,15 +26,15 @@ import { getAuthenticatedUser } from '@/lib/auth'
  *               date_of_birth:
  *                 type: string
  *                 format: date
- *                 description: Date of birth in YYYY-MM-DD format
+ *                 description: Optional. Date of birth in YYYY-MM-DD format
  *                 example: "2012-05-15"
  *               gender:
  *                 type: boolean
- *                 description: true for male, false for female
+ *                 description: Optional. true for male, false for female
  *                 example: true
  *               photo:
  *                 type: string
- *                 description: Photo URL
+ *                 description: Optional. Photo URL
  *                 example: https://cdn.example.com/avatar.jpg
  *     responses:
  *       201:
@@ -60,6 +57,7 @@ import { getAuthenticatedUser } from '@/lib/auth'
  *                   nullable: true
  *                 gender:
  *                   type: boolean
+ *                   nullable: true
  *                 photo_url:
  *                   type: string
  *                   nullable: true
@@ -84,20 +82,13 @@ export async function POST(request: Request) {
 
         const formData = await request.formData()
         const name = formData.get('name') as string
-        const date_of_birth = formData.get('date_of_birth') as string
-        const gender = formData.get('gender') as string
-        const photo = formData.get('photo') as string
+        const date_of_birth = formData.get('date_of_birth') as string | null
+        const gender = formData.get('gender') as string | null
+        const photo = formData.get('photo') as string | null
 
         if (!name || name.trim().length === 0) {
             return NextResponse.json(
                 { error: 'Name is required' },
-                { status: 400 }
-            )
-        }
-
-        if (!photo) {
-            return NextResponse.json(
-                { error: 'Photo is required' },
                 { status: 400 }
             )
         }
@@ -129,7 +120,7 @@ export async function POST(request: Request) {
             }
         }
 
-        const parsedGender = Boolean(gender)
+        const parsedGender = gender ? gender === 'true' || gender === '1' : null
 
         const existingProfile = await prisma.profiles.findFirst({
             where: {
@@ -155,7 +146,7 @@ export async function POST(request: Request) {
                 name: name.trim(),
                 date_of_birth: dateOfBirth,
                 gender: parsedGender,
-                photo_url: photo,
+                photo_url: photo || null,
                 user_id: user.id
             }
         })

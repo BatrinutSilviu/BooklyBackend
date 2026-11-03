@@ -3203,15 +3203,17 @@
                   "date_of_birth": {
                     "type": "string",
                     "format": "date",
+                    "description": "Send an empty string to clear",
                     "example": "2012-05-15"
                   },
                   "gender": {
                     "type": "boolean",
+                    "description": "Send an empty string to clear",
                     "example": true
                   },
                   "photo": {
                     "type": "string",
-                    "description": "Photo URL",
+                    "description": "Photo URL. Send an empty string to clear",
                     "example": "https://cdn.example.com/avatar.jpg"
                   }
                 }
@@ -3235,13 +3237,16 @@
                     },
                     "date_of_birth": {
                       "type": "string",
-                      "format": "date"
+                      "format": "date",
+                      "nullable": true
                     },
                     "gender": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "nullable": true
                     },
                     "photo_url": {
-                      "type": "string"
+                      "type": "string",
+                      "nullable": true
                     },
                     "created_at": {
                       "type": "string",
@@ -3396,7 +3401,8 @@
                       "nullable": true
                     },
                     "gender": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "nullable": true
                     },
                     "photo_url": {
                       "type": "string",
@@ -3484,10 +3490,7 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "name",
-                  "date_of_birth",
-                  "gender",
-                  "photo"
+                  "name"
                 ],
                 "properties": {
                   "name": {
@@ -3497,17 +3500,17 @@
                   "date_of_birth": {
                     "type": "string",
                     "format": "date",
-                    "description": "Date of birth in YYYY-MM-DD format",
+                    "description": "Optional. Date of birth in YYYY-MM-DD format",
                     "example": "2012-05-15"
                   },
                   "gender": {
                     "type": "boolean",
-                    "description": "true for male, false for female",
+                    "description": "Optional. true for male, false for female",
                     "example": true
                   },
                   "photo": {
                     "type": "string",
-                    "description": "Photo URL",
+                    "description": "Optional. Photo URL",
                     "example": "https://cdn.example.com/avatar.jpg"
                   }
                 }
@@ -3539,7 +3542,8 @@
                       "nullable": true
                     },
                     "gender": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "nullable": true
                     },
                     "photo_url": {
                       "type": "string",
@@ -3615,7 +3619,8 @@
                         "nullable": true
                       },
                       "gender": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "nullable": true
                       },
                       "photo_url": {
                         "type": "string",
