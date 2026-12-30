@@ -5,6 +5,20 @@ import { supabase } from '@/lib/supabase'
 
 type Status = 'loading' | 'ready' | 'success' | 'error'
 
+// Returns an error message, or null once the recovery session is active.
+async function verifyResetLink(): Promise<string | null> {
+    const params = new URLSearchParams(window.location.hash.substring(1))
+    const accessToken = params.get('access_token')
+    const refreshToken = params.get('refresh_token')
+
+    if (params.get('type') !== 'recovery' || !accessToken || !refreshToken) {
+        return 'Invalid or expired reset link.'
+    }
+
+    const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+    return error ? error.message : null
+}
+
 export default function ResetPasswordPage() {
     const [status, setStatus] = useState<Status>('loading')
     const [password, setPassword] = useState('')
@@ -12,21 +26,9 @@ export default function ResetPasswordPage() {
     const [message, setMessage] = useState('')
 
     useEffect(() => {
-        const hash = window.location.hash.substring(1)
-        const params = new URLSearchParams(hash)
-        const type = params.get('type')
-        const accessToken = params.get('access_token')
-        const refreshToken = params.get('refresh_token')
-
-        if (type !== 'recovery' || !accessToken || !refreshToken) {
-            setMessage('Invalid or expired reset link.')
-            setStatus('error')
-            return
-        }
-
-        supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).then(({ error }) => {
-            if (error) {
-                setMessage(error.message)
+        verifyResetLink().then(errorMessage => {
+            if (errorMessage) {
+                setMessage(errorMessage)
                 setStatus('error')
             } else {
                 setStatus('ready')

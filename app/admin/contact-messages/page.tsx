@@ -74,6 +74,7 @@ export default function ContactMessagesPage() {
     }, [router])
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state while fetching
         if (authChecked) fetchMessages(page, filter)
     }, [authChecked, page, filter, fetchMessages])
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthenticatedAdmin } from '@/lib/auth'
 import { validateIntId, validateCategoryExists, ValidationError } from '@/lib/validators'
@@ -243,7 +244,7 @@ export async function PUT(
         }
 
         const updatedCategory = await prisma.$transaction(async (tx) => {
-            const updateData: any = {}
+            const updateData: Prisma.CategoriesUpdateInput = {}
             if (photo_url) updateData.photo_url = photo_url
             if (status !== undefined) updateData.status = status
             await tx.categories.update({ where: { id: categoryId }, data: updateData })

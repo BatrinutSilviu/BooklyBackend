@@ -12,7 +12,7 @@ export class ValidationError extends Error {
 }
 
 export async function validateExists<T>(
-    model: any,
+    model: { findUnique(args: { where: { id: number } }): PromiseLike<unknown> },
     id: number,
     resourceName: string
 ): Promise<T> {
@@ -25,7 +25,7 @@ export async function validateExists<T>(
     return record as T
 }
 
-export async function validateLanguageExists(languageId: any): Promise<Languages> {
+export async function validateLanguageExists(languageId: unknown): Promise<Languages> {
     const id = validateIntId(languageId)
 
     return validateExists(
@@ -35,7 +35,7 @@ export async function validateLanguageExists(languageId: any): Promise<Languages
     )
 }
 
-export async function validateBookExists(bookId: any): Promise<Books> {
+export async function validateBookExists(bookId: unknown): Promise<Books> {
     const id = validateIntId(bookId)
 
     return validateExists(
@@ -45,7 +45,7 @@ export async function validateBookExists(bookId: any): Promise<Books> {
     )
 }
 
-export async function validateCategoryExists(categoryId: any): Promise<Categories> {
+export async function validateCategoryExists(categoryId: unknown): Promise<Categories> {
     const id = validateIntId(categoryId)
 
     return validateExists(
@@ -56,7 +56,7 @@ export async function validateCategoryExists(categoryId: any): Promise<Categorie
 }
 
 
-export async function validateProfileExists(profileId: any): Promise<Profiles> {
+export async function validateProfileExists(profileId: unknown): Promise<Profiles> {
     const id = validateIntId(profileId)
 
     return validateExists(
@@ -66,7 +66,7 @@ export async function validateProfileExists(profileId: any): Promise<Profiles> {
     )
 }
 
-export async function validatePlaylistExists(playlistId: any): Promise<Playlists> {
+export async function validatePlaylistExists(playlistId: unknown): Promise<Playlists> {
     const id = validateIntId(playlistId)
 
     return validateExists(
@@ -76,7 +76,7 @@ export async function validatePlaylistExists(playlistId: any): Promise<Playlists
     )
 }
 
-export async function validateContactMessageExists(messageId: any): Promise<ContactMessages> {
+export async function validateContactMessageExists(messageId: unknown): Promise<ContactMessages> {
     const id = validateIntId(messageId)
 
     return validateExists(
@@ -153,7 +153,7 @@ export async function validateBooksExist(bookIds: number[]) {
     return books
 }
 
-export function validateIntId(id: any, fieldName: string = 'ID'): number {
+export function validateIntId(id: unknown, fieldName: string = 'ID'): number {
     if (id === undefined || id === null || id === '') {
         throw new ValidationError(`${fieldName} is required`, 400)
     }
@@ -195,13 +195,13 @@ export function validateDateFormat(dateStr: string, fieldName: string = 'date'):
     return date
 }
 
-export function validateRequired(value: any, fieldName: string): void {
+export function validateRequired(value: unknown, fieldName: string): void {
     if (value === undefined || value === null || value === '') {
         throw new ValidationError(`${fieldName} is required`, 400)
     }
 }
 
-export function validateArray(value: any, fieldName: string, minLength: number = 1): void {
+export function validateArray(value: unknown, fieldName: string, minLength: number = 1): void {
     if (!Array.isArray(value)) {
         throw new ValidationError(`${fieldName} must be an array`, 400)
     }

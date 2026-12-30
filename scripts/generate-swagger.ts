@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- run directly by node as CommonJS */
 const { createSwaggerSpec } = require('next-swagger-doc')
 const fs = require('fs')
 const path = require('path')

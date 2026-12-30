@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthenticatedUser } from '@/lib/auth'
 
@@ -173,7 +174,7 @@ export async function PUT(
             }
         }
 
-        const updateData: any = {
+        const updateData: Prisma.ProfilesUpdateInput = {
             ...(name && { name: name.trim() }),
             ...(dateOfBirth !== undefined && { date_of_birth: dateOfBirth }),
             ...(gender !== null && { gender: gender === '' ? null : gender === 'true' || gender === '1' }),

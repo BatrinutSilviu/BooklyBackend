@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthenticatedAdmin } from '@/lib/auth'
 import { uploadPhoto, deletePhoto } from '@/lib/upload'
@@ -121,7 +122,7 @@ export async function PUT(
         // Run update in transaction
         const updatedBook = await prisma.$transaction(async (tx) => {
             // Update book cover + categories
-            const bookUpdate: any = {}
+            const bookUpdate: Prisma.BooksUpdateInput = {}
             if (photo_url) bookUpdate.photo_url = photo_url
             if (status !== undefined) bookUpdate.status = status
             if (category_ids !== null) {
