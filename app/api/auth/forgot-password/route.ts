@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 // Not lib/supabase-server: that client uses PKCE, whose ?code= links the
 // /auth/reset-password page can't read. This one sends #access_token links.
 import { supabase } from '@/lib/supabase'
@@ -83,18 +83,14 @@ export async function POST(request: Request) {
 
         const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin
 
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-            redirectTo: `${siteUrl}/auth/reset-password`,
+        // Sent after the response: sending takes longer for registered emails,
+        // so waiting for it would reveal which accounts exist.
+        after(async () => {
+            const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: `${siteUrl}/auth/reset-password`,
+            })
+            if (error) console.error('Forgot password error:', error)
         })
-
-        if (error) {
-            // Status 0 means Supabase was unreachable, whatever the email.
-            if (error.status === 0) throw error
-
-            // Other errors (e.g. rate limits) can occur only for registered
-            // emails, so returning them would reveal which accounts exist.
-            console.error('Forgot password error:', error)
-        }
 
         return NextResponse.json({
             message: 'If an account exists for this email, a password reset link has been sent.',
