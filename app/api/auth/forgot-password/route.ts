@@ -7,6 +7,9 @@ import {
     validateRequired,
     validateEmailFormat,
 } from '@/lib/validators'
+import { checkRateLimit } from '@/lib/rate-limit'
+
+const MAX_REQUESTS_PER_HOUR = 10
 
 /**
  * @swagger
@@ -51,6 +54,8 @@ import {
  *                 error:
  *                   type: string
  *                   example: Invalid email format
+ *       429:
+ *         description: Too many requests from this IP address in the last hour
  *       500:
  *         description: Server error
  *         content:
@@ -72,6 +77,9 @@ export async function POST(request: Request) {
 
         validateRequired(email, 'email')
         validateEmailFormat(email)
+
+        const rateLimitError = await checkRateLimit(request, 'forgot-password', MAX_REQUESTS_PER_HOUR)
+        if (rateLimitError) return rateLimitError
 
         const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin
 

@@ -196,3 +196,12 @@ model ContactMessages {
   @@map("Contact_Messages")
   @@schema("public")
 }
+
+model RateLimits {
+  key          String   @id
+  window_start DateTime @default(now()) @db.Timestamptz(6)
+  count        Int      @default(1)
+
+  @@map("Rate_Limits")
+  @@schema("public")
+}

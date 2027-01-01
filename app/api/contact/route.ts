@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthenticatedAdmin } from '@/lib/auth'
+import { checkRateLimit } from '@/lib/rate-limit'
 import {
     ValidationError,
     validateRequired,
     validateEmailFormat,
 } from '@/lib/validators'
+
+const MAX_NAME_LENGTH = 100
+const MAX_MESSAGE_LENGTH = 5000
+const MAX_MESSAGES_PER_HOUR = 10
 
 /**
  * @swagger
@@ -28,6 +33,7 @@ import {
  *             properties:
  *               name:
  *                 type: string
+ *                 maxLength: 100
  *                 example: John Doe
  *               email:
  *                 type: string
@@ -35,6 +41,7 @@ import {
  *                 example: john@example.com
  *               message:
  *                 type: string
+ *                 maxLength: 5000
  *                 example: I'd like to report an issue with a book.
  *     responses:
  *       201:
@@ -59,6 +66,8 @@ import {
  *                   format: date-time
  *       400:
  *         description: Bad request - missing or invalid fields
+ *       429:
+ *         description: Too many requests from this IP address in the last hour
  *       500:
  *         description: Server error
  */
@@ -68,14 +77,24 @@ export async function POST(request: Request) {
             throw new ValidationError('Invalid JSON body', 400)
         })
 
-        const name = typeof body.name === 'string' ? body.name.trim() : ''
-        const email = typeof body.email === 'string' ? body.email.trim() : ''
-        const message = typeof body.message === 'string' ? body.message.trim() : ''
+        const name = typeof body?.name === 'string' ? body.name.trim() : ''
+        const email = typeof body?.email === 'string' ? body.email.trim() : ''
+        const message = typeof body?.message === 'string' ? body.message.trim() : ''
 
         validateRequired(name, 'name')
         validateRequired(email, 'email')
         validateRequired(message, 'message')
         validateEmailFormat(email)
+
+        if (name.length > MAX_NAME_LENGTH) {
+            throw new ValidationError(`name must be at most ${MAX_NAME_LENGTH} characters`, 400)
+        }
+        if (message.length > MAX_MESSAGE_LENGTH) {
+            throw new ValidationError(`message must be at most ${MAX_MESSAGE_LENGTH} characters`, 400)
+        }
+
+        const rateLimitError = await checkRateLimit(request, 'contact', MAX_MESSAGES_PER_HOUR)
+        if (rateLimitError) return rateLimitError
 
         const contactMessage = await prisma.contactMessages.create({
             data: { name, email, message }
