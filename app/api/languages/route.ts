@@ -8,8 +8,6 @@ import {prisma} from "@/lib/prisma";
  *     summary: Gets all the languages
  *     tags:
  *       - Languages
- *     security:
- *       - BearerAuth: []
  *     responses:
  *       200:
  *         description: List of all languages
@@ -28,8 +26,6 @@ import {prisma} from "@/lib/prisma";
  *                   country_code:
  *                     type: string
  *                     example: en
- *       401:
- *         description: Unauthorized
  *       404:
  *         description: Languages not found
  *       500:
