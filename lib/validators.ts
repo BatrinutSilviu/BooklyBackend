@@ -86,9 +86,12 @@ export async function validateContactMessageExists(messageId: unknown): Promise<
     )
 }
 
+const MAX_EMAIL_LENGTH = 254
+
 export function validateEmailFormat(email: string, fieldName: string = 'email'): string {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
+    // Check the length first: the regex takes seconds on very long input.
+    if (email.length > MAX_EMAIL_LENGTH || !emailRegex.test(email)) {
         throw new ValidationError(`Invalid ${fieldName} format`, 400)
     }
     return email
