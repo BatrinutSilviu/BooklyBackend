@@ -161,7 +161,7 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(
-            { error: 'Failed to create playlit: ' + error },
+            { error: 'Failed to create playlist' },
             { status: 500 }
         )
     }

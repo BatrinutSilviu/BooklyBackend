@@ -144,7 +144,7 @@ export async function GET(
         }
         console.error('Route error:', error)
         return NextResponse.json(
-            { error: 'Failed to fetch categories: ' + error },
+            { error: 'Failed to fetch categories' },
             { status: 500 }
         )
     }

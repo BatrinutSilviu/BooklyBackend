@@ -190,7 +190,7 @@ export async function PUT(
     } catch (error) {
         console.error('Update profile error:', error)
         return NextResponse.json(
-            { error: 'Failed to update profile ' + error },
+            { error: 'Failed to update profile' },
             { status: 500 }
         )
     }
@@ -342,7 +342,7 @@ export async function DELETE(
     } catch (error) {
         console.error('Delete profile error:', error)
         return NextResponse.json(
-            { error: 'Failed to delete profile ' + error },
+            { error: 'Failed to delete profile' },
             { status: 500 }
         )
     }
@@ -478,7 +478,7 @@ export async function GET(
     } catch (error) {
         console.error('Get profile error:', error)
         return NextResponse.json(
-            { error: 'Failed to fetch profile ' + error },
+            { error: 'Failed to fetch profile' },
             { status: 500 }
         )
     }

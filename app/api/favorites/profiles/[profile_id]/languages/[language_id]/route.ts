@@ -140,7 +140,7 @@ export async function GET(
         }
         console.error('Route error:', error)
         return NextResponse.json(
-            { error: 'Failed to fetch favorites: ' + error },
+            { error: 'Failed to fetch favorites' },
             { status: 500 }
         )
     }

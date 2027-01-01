@@ -110,7 +110,7 @@ export async function GET(
         }
         console.error('Route error:', error)
         return NextResponse.json(
-            { error: 'Failed to fetch playlist: ' + error },
+            { error: 'Failed to fetch playlist' },
             { status: 500 }
         )
     }

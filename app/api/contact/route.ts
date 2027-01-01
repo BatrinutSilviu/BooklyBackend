@@ -105,9 +105,8 @@ export async function POST(request: Request) {
         if (error instanceof ValidationError) {
             return NextResponse.json({ error: error.message }, { status: error.statusCode })
         }
-        const message = error instanceof Error ? error.message : 'Unknown error'
         console.error('Create contact message error:', error)
-        return NextResponse.json({ error: `Failed to submit message: ${message}` }, { status: 500 })
+        return NextResponse.json({ error: 'Failed to submit message' }, { status: 500 })
     }
 }
 

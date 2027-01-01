@@ -46,7 +46,8 @@ export async function GET(request: Request) {
         })
 
         if (error || !data.url) {
-            return NextResponse.json({ error: error?.message ?? 'Failed to generate OAuth URL' }, { status: 500 })
+            console.error('Google OAuth error:', error)
+            return NextResponse.json({ error: 'Failed to generate OAuth URL' }, { status: 500 })
         }
 
         return NextResponse.json({ url: data.url })

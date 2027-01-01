@@ -141,7 +141,7 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(
-            { error: 'Failed to create favorite: ' + error },
+            { error: 'Failed to create favorite' },
             { status: 500 }
         )
     }
