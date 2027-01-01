@@ -2513,6 +2513,9 @@
           "401": {
             "description": "Unauthorized"
           },
+          "403": {
+            "description": "Forbidden - not your profile"
+          },
           "404": {
             "description": "Profile or language not found"
           },
@@ -2588,6 +2591,9 @@
           },
           "401": {
             "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - not your profile"
           },
           "404": {
             "description": "Profile or book not found"
@@ -3202,6 +3208,9 @@
           "401": {
             "description": "Unauthorized"
           },
+          "403": {
+            "description": "Forbidden - not your profile"
+          },
           "404": {
             "description": "Profile not found"
           },
@@ -3289,6 +3298,9 @@
           },
           "401": {
             "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - not your profile"
           },
           "404": {
             "description": "Profile or book not found"
@@ -3379,6 +3391,9 @@
           },
           "401": {
             "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - not your profile"
           },
           "404": {
             "description": "Profile or language not found"

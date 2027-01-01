@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getAuthenticatedUser } from '@/lib/auth'
 import {
+    ValidationError,
+    validateIntId,
     validateLanguageExists,
-    validatePlaylistExists
+    validatePlaylistReadAccess,
 } from '@/lib/validators'
 
 /**
@@ -91,11 +94,14 @@ export async function GET(
     { params }: { params: Promise<{ playlist_id: string, language_id: string }> }
 ) {
     try {
+        const { user, error: authError } = await getAuthenticatedUser()
+        if (authError) return authError
+
         const { playlist_id, language_id } = await params
 
         const [inputLanguage, inputPlaylist] = await Promise.all([
             validateLanguageExists(language_id),
-            validatePlaylistExists(playlist_id)
+            validatePlaylistReadAccess(validateIntId(playlist_id, 'playlist ID'), user)
         ])
 
         const playlist = await prisma.playlists.findUnique({
@@ -133,6 +139,9 @@ export async function GET(
 
         return NextResponse.json(playlist)
     } catch (error) {
+        if (error instanceof ValidationError) {
+            return NextResponse.json({ error: error.message }, { status: error.statusCode })
+        }
         console.error('Get playlist error:', error)
         return NextResponse.json(
             { error: 'Failed to fetch playlist' },

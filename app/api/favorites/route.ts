@@ -48,6 +48,8 @@ import { getAuthenticatedUser } from '@/lib/auth'
  *         description: Bad request - missing profile_id or book_id
  *       401:
  *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - not your profile
  *       404:
  *         description: Profile or book not found
  *       409:
@@ -83,6 +85,13 @@ export async function POST(request: Request) {
             return NextResponse.json(
                 { error: 'Profile not found' },
                 { status: 404 }
+            )
+        }
+
+        if (existingProfile.user_id !== user.id) {
+            return NextResponse.json(
+                { error: 'Forbidden - you can only manage your own favorites' },
+                { status: 403 }
             )
         }
 

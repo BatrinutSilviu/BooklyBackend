@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js'
 import { prisma } from '@/lib/prisma'
 import {Languages, Books, Playlists, Categories, Profiles, ContactMessages} from '@prisma/client';
 
@@ -126,6 +127,19 @@ export async function validatePlaylistOwnership(playlistId: number, userId: stri
     }
 
     return playlist
+}
+
+// For reading: the owner or an admin. For changes, use the Ownership checks above.
+export async function validateProfileReadAccess(profileId: number, user: User) {
+    return user.role === 'admin'
+        ? validateProfileExists(profileId)
+        : validateProfileOwnership(profileId, user.id)
+}
+
+export async function validatePlaylistReadAccess(playlistId: number, user: User) {
+    return user.role === 'admin'
+        ? validatePlaylistExists(playlistId)
+        : validatePlaylistOwnership(playlistId, user.id)
 }
 
 export async function validateCategoriesExist(categoryIds: number[]) {

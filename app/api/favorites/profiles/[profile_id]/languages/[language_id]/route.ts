@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
-import {prisma} from "@/lib/prisma";
+import { prisma } from '@/lib/prisma'
+import { getAuthenticatedUser } from '@/lib/auth'
+import { ValidationError, validateProfileReadAccess } from '@/lib/validators'
 
 /**
  * @swagger
@@ -59,6 +61,8 @@ import {prisma} from "@/lib/prisma";
  *         description: Invalid profile ID or language ID
  *       401:
  *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - not your profile
  *       404:
  *         description: Profile or language not found
  *       500:
@@ -69,6 +73,9 @@ export async function GET(
     { params }: { params: Promise<{ profile_id: string, language_id: string }> }
 ) {
     try {
+        const { user, error: authError } = await getAuthenticatedUser()
+        if (authError) return authError
+
         const { profile_id, language_id } = await params
         const profileIdParsed = parseInt(profile_id, 10)
         const languageIdParsed = parseInt(language_id, 10)
@@ -80,16 +87,7 @@ export async function GET(
             )
         }
 
-        const existingProfile = await prisma.profiles.findUnique({
-            where: { id: profileIdParsed }
-        })
-
-        if (!existingProfile) {
-            return NextResponse.json(
-                { error: 'Profile not found' },
-                { status: 404 }
-            )
-        }
+        await validateProfileReadAccess(profileIdParsed, user)
 
         const existingLanguage = await prisma.languages.findUnique({
             where: { id: languageIdParsed }
@@ -137,6 +135,9 @@ export async function GET(
 
         return NextResponse.json(favorites)
     } catch (error) {
+        if (error instanceof ValidationError) {
+            return NextResponse.json({ error: error.message }, { status: error.statusCode })
+        }
         console.error('Route error:', error)
         return NextResponse.json(
             { error: 'Failed to fetch favorites: ' + error },
